@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lawan Sulaiman portfolio</title>
+<meta name="claude:search" content="Personal portfolio website of Lawan Abdurrahim Sulaiman, a machine learning engineer. It has Home, About Me, My Projects, Skills, Experience and Contact pages, with a draggable 3D regression plot, tilting and flipping cards and animated page transitions. Also an online CV or data science portfolio.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Plan: a data scientist's plot space. Cool paper, petrol ink, teal = data, orange = fitted model. */
+:root{--bg:#eef3f4;--card:#fff;--ink:#0d2229;--mute:#4b626a;--line:#cbdadd;--teal:#0b6a77;--fit:#c2491d;--on:#fff;--d:"Bricolage Grotesque",sans-serif;--b:"Source Sans 3",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#081a20;--card:#0f2830;--ink:#e6f1f3;--mute:#9fb8bf;--line:#234550;--teal:#4cc3cf;--fit:#ff8a5c;--on:#04191e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#081a20;--card:#0f2830;--ink:#e6f1f3;--mute:#9fb8bf;--line:#234550;--teal:#4cc3cf;--fit:#ff8a5c;--on:#04191e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--b);overflow-x:hidden}
+h1,h2,h3{font-family:var(--d);line-height:1.08;text-wrap:balance}
+a{color:var(--teal)}:focus-visible{outline:3px solid var(--fit);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+.logo{font:800 20px var(--d);color:var(--ink);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{padding:8px 11px;text-decoration:none;color:var(--mute);font-weight:600;position:relative}
+nav a::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:3px;background:var(--fit);transform:scaleX(0);transition:transform .25s}
+nav a:hover,nav a[aria-current]{color:var(--ink)}
+nav a:hover::after,nav a[aria-current]::after{transform:scaleX(1)}
+.wrap{max-width:1080px;margin:auto;padding:40px 20px 70px;perspective:1400px}
+.page{display:none;transform-origin:left center}
+.page.on{display:block;animation:turn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes turn{from{transform:translateX(50px) rotateY(-9deg);opacity:.2}to{transform:none;opacity:1}}
+h1{font-size:clamp(38px,6.4vw,70px);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(30px,4.5vw,46px);font-weight:800;margin-bottom:12px}
+h3{font-size:22px;font-weight:700;margin-bottom:6px}
+.lead{font-size:20px;color:var(--mute);max-width:60ch}
+.btn{display:inline-block;font:700 16px var(--b);padding:12px 20px;border-radius:8px;border:2px solid var(--teal);background:var(--teal);color:var(--on);text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn.alt{background:transparent;color:var(--teal)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 5px 0 var(--fit)}
+.btn:active{transform:none;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:22px;margin-top:28px}
+.tilt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;transform-style:preserve-3d;transition:transform .2s,box-shadow .2s,border-color .2s}
+.tilt:hover{border-color:var(--teal);box-shadow:0 22px 40px -22px rgba(0,30,40,.55)}
+.tilt h3{transform:translateZ(34px)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 11px;margin:8px 6px 0 0;font-size:14px;font-weight:600;color:var(--mute)}
+.muted{color:var(--mute)}
+ul.plain{padding-left:18px}ul.plain li{margin-top:6px}
+</style>
+<header><div class="bar">
+<a class="logo" href="#home">Lawan Sulaiman</a>
+<nav aria-label="Pages">
+<a href="#home">Home</a><a href="#about">About Me</a><a href="#projects">My Projects</a><a href="#skills">Skills</a><a href="#experience">Experience &amp; Service</a><a href="#contact">Contact</a>
+</nav>
+</div></header>
+
+<div class="wrap">
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
+.plot{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+#cloud{width:100%;aspect-ratio:1/.9;display:block;cursor:grab;touch-action:pan-y}
+.plotbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.plotbar button{font:600 14px var(--b);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:7px;padding:6px 12px;cursor:pointer}
+.plotbar button[aria-pressed="true"]{border-color:var(--fit);color:var(--fit)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 40px;margin-top:40px;border-top:1px solid var(--line);padding-top:22px}
+.stats b{display:block;font:800 34px var(--d);color:var(--teal);font-variant-numeric:tabular-nums}
+@media(max-width:800px){.hero{grid-template-columns:1fr}}
+</style>
+<main class="page on" id="p-home">
+<div class="hero">
+<div>
+<h1>I turn raw data into models that answer real questions.</h1>
+<p class="lead" style="margin-top:18px">I'm Lawan Abdurrahim Sulaiman, a machine learning engineer and Computer Science graduate based in Gombe State, Nigeria.</p>
+<div class="row"><a class="btn" href="#projects">See my projects</a><a class="btn alt" href="#contact">Contact me</a></div>
+</div>
+<div class="plot">
+<canvas id="cloud" role="img" aria-label="Rotating 3D scatter plot with a fitted regression plane"></canvas>
+<div class="plotbar"><span>Drag to rotate. Illustrative data.</span><button id="resid" aria-pressed="false">Show errors</button></div>
+</div>
+</div>
+<div class="stats">
+<div><b>4.08/5.00</b>CGPA, Upper Second Class</div>
+<div><b>92%</b>Housing price model accuracy</div>
+<div><b>89%</b>Life expectancy model accuracy</div>
+<div><b>2</b>Placements at NITDA</div>
+</div>
+<div class="grid">
+<a class="tilt" href="#skills" style="text-decoration:none;color:inherit"><h3>Skills</h3><p class="muted">Python, regression, random forest, data analysis and AI automation.</p></a>
+<a class="tilt" href="#experience" style="text-decoration:none;color:inherit"><h3>Service and community</h3><p class="muted">National youth service and digital skills workshops for the civil service.</p></a>
+</div>
+</main>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;margin-top:10px;align-items:start}
+.mono{aspect-ratio:4/5;max-width:340px;width:100%;justify-self:center;display:flex;flex-direction:column;justify-content:space-between}
+.mono strong{font:800 110px/1 var(--d);color:var(--teal);transform:translateZ(60px)}
+.mono p{transform:translateZ(28px)}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style>
+<main class="page" id="p-about">
+<h2>About me</h2>
+<div class="two">
+<div>
+<p class="lead">I'm a Computer Science graduate with a strong foundation in data analytics and machine learning.</p>
+<p style="margin-top:16px">I've built predictive models in academic projects and during my internship at the National Information Technology Development Agency (NITDA). I work mainly in Python, with statistical analysis and data visualisation.</p>
+<p style="margin-top:12px">What drives me is applying computation to real problems and helping people make decisions from data.</p>
+<h3 style="margin-top:32px">Education</h3>
+<p><strong>B.Sc. Computer Science</strong>, Federal University Dutsin-Ma<br><span class="muted">Upper Second Class, CGPA 4.08/5.00</span></p>
+<p style="margin-top:10px"><strong>Senior Secondary School Certificate</strong>, Umar bn Khaddab Academy<br><span class="muted">2015 to 2018</span></p>
+<h3 style="margin-top:32px">Certifications</h3>
+<ul class="plain"><li>National Artificial Intelligence Developers Training (2023)</li><li>Google Data Analytics (2025)</li><li>SPESSECE, Procurement Management (2025)</li><li>National Youth Service Corps (2025)</li></ul>
+</div>
+<div class="tilt mono"><strong>LS</strong><p><b>Machine Learning Engineer</b><br><span class="muted">Ashaka, Gombe State, Nigeria<br>English and Hausa</span></p></div>
+</div>
+</main>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.filters button{font:600 15px var(--b);padding:7px 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.proj svg{width:100%;height:110px;margin-bottom:14px;transform:translateZ(20px)}
+.proj .dot{fill:var(--teal)}.proj .path{fill:none;stroke:var(--fit);stroke-width:3;stroke-dasharray:8 6}
+.proj:hover .path{animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--teal)}
+</style>
+<main class="page" id="p-projects">
+<h2>My projects</h2>
+<p class="lead">Three builds, from university research to a working office automation.</p>
+<div class="filters" role="group" aria-label="Filter projects">
+<button data-f="all" aria-pressed="true">All</button><button data-f="ml" aria-pressed="false">Machine learning</button><button data-f="auto" aria-pressed="false">Automation</button>
+</div>
+<div class="grid">
+<article class="tilt proj" data-k="auto">
+<svg viewBox="0 0 260 110" aria-hidden="true"><path class="path" d="M20 55C90 55 100 18 240 18M20 55H240M20 55C90 55 100 92 240 92"/><circle class="dot" cx="20" cy="55" r="10"/><circle class="dot" cx="240" cy="18" r="8"/><circle class="dot" cx="240" cy="55" r="8"/><circle class="dot" cx="240" cy="92" r="8"/></svg>
+<h3>AI email classifier</h3><p>Reads each email's subject and body, works out what the sender wants and routes it to the right person.</p>
+<span class="tag">Python</span><span class="tag">n8n</span><span class="tag">Team project</span>
+<details><summary>How it helped</summary><p>Enquiries stopped going through one central administrator, so queries were resolved faster.</p></details>
+</article>
+<article class="tilt proj" data-k="ml">
+<svg viewBox="0 0 260 110" aria-hidden="true"><path class="path" d="M15 95L245 15"/><g class="dot"><circle cx="30" cy="84" r="5"/><circle cx="60" cy="86" r="5"/><circle cx="90" cy="60" r="5"/><circle cx="120" cy="66" r="5"/><circle cx="150" cy="40" r="5"/><circle cx="185" cy="47" r="5"/><circle cx="220" cy="18" r="5"/></g></svg>
+<h3>Housing price prediction</h3><p>My final-year project: estimating house prices from crime rate, number of rooms and location.</p>
+<span class="tag">Linear regression</span><span class="tag">Random forest</span>
+<details><summary>Method and result</summary><p>Data cleaning, preprocessing and feature engineering, then model comparison. The best model reached 92% accuracy, documented in my thesis.</p></details>
+</article>
+<article class="tilt proj" data-k="ml">
+<svg viewBox="0 0 260 110" aria-hidden="true"><path class="path" d="M15 92C70 88 90 30 245 20"/><g class="dot"><circle cx="30" cy="96" r="5"/><circle cx="62" cy="72" r="5"/><circle cx="88" cy="66" r="5"/><circle cx="115" cy="36" r="5"/><circle cx="155" cy="44" r="5"/><circle cx="195" cy="17" r="5"/><circle cx="232" cy="28" r="5"/></g></svg>
+<h3>Life expectancy prediction</h3><p>Built during my NITDA internship from Kaggle health and demographic datasets.</p>
+<span class="tag">Regression</span><span class="tag">Health data</span>
+<details><summary>Method and result</summary><p>I prepared the data end to end, applied regression and identified key predictors of longevity. The model reached 89% accuracy.</p></details>
+</article>
+</div>
+</main>
+
+<style>
+.sphere{height:360px;position:relative;margin-top:10px;overflow:hidden}
+.sphere span{position:absolute;left:50%;top:50%;font:700 22px var(--d);white-space:nowrap;cursor:default}
+.sphere span:hover{color:var(--fit)}
+.flip{height:200px;perspective:900px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.in{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s}
+.flip:hover .in,.flip[aria-pressed="true"] .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:22px;display:flex;flex-direction:column;justify-content:flex-end}
+.face b{font:700 23px var(--d)}
+.back{transform:rotateY(180deg);background:var(--teal);color:var(--on);justify-content:center;font-weight:600}
+</style>
+<main class="page" id="p-skills">
+<h2>Skills</h2>
+<p class="lead">Hover over a card, or tap it, to see the tools behind each area.</p>
+<div class="sphere" id="sphere" aria-hidden="true"></div>
+<div class="grid">
+<button class="flip" aria-pressed="false"><span class="in"><span class="face"><b>Programming</b></span><span class="face back">Python, C++</span></span></button>
+<button class="flip" aria-pressed="false"><span class="in"><span class="face"><b>Machine learning</b></span><span class="face back">Linear regression, random forest, feature engineering, model evaluation</span></span></button>
+<button class="flip" aria-pressed="false"><span class="in"><span class="face"><b>Data analysis</b></span><span class="face back">Data preprocessing, statistical analysis, R Studio, Tableau</span></span></button>
+<button class="flip" aria-pressed="false"><span class="in"><span class="face"><b>AI automation</b></span><span class="face back">n8n, Botpress</span></span></button>
+<button class="flip" aria-pressed="false"><span class="in"><span class="face"><b>Productivity</b></span><span class="face back">Microsoft Word, Excel, PowerPoint, Google Workspace</span></span></button>
+<button class="flip" aria-pressed="false"><span class="in"><span class="face"><b>Languages</b></span><span class="face back">English, Hausa</span></span></button>
+</div>
+</main>
+
+<style>
+.line{margin-top:30px;border-left:3px solid var(--line);padding-left:28px;display:grid;gap:22px}
+.line .tilt{position:relative}
+.line .tilt::before{content:"";position:absolute;left:-38px;top:30px;width:15px;height:15px;border-radius:50%;background:var(--fit)}
+</style>
+<main class="page" id="p-experience">
+<h2>Experience and service</h2>
+<p class="lead">Public-sector work at NITDA, including my national service year.</p>
+<div class="line">
+<article class="tilt"><h3>National service: Digital Literacy and Capacity Building</h3><p class="muted">National Youth Service Corps at NITDA, 2025</p>
+<ul class="plain"><li>Joined the team championing the Federal Government's mandate for a paperless civil service.</li><li>Took part in strategic workshops for the Office of the Head of the Civil Service, equipping staff to work in a fully digital environment.</li><li>Developed an internal AI-powered email automation project to ease administrative bottlenecks.</li></ul></article>
+<article class="tilt"><h3>SIWES intern: data science and machine learning</h3><p class="muted">NITDA, 2023</p>
+<ul class="plain"><li>Worked with data teams on health and demographic analytics.</li><li>Designed and implemented a life expectancy prediction model.</li><li>Handled preprocessing, training, evaluation and interpretation of results.</li></ul></article>
+</div>
+</main>
+
+<style>
+form{display:grid;gap:14px;margin-top:0}
+label{font-weight:700;display:grid;gap:5px}
+input,textarea{font:16px var(--b);padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+input:focus,textarea:focus{border-color:var(--teal)}
+.info{display:grid;gap:16px}.info .tilt{overflow-wrap:anywhere;padding:18px 20px}
+.info button{margin-top:8px;font:600 14px var(--b);background:none;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:5px 11px;cursor:pointer}
+#out{color:var(--mute)}
+</style>
+<main class="page" id="p-contact">
+<h2>Contact me</h2>
+<p class="lead">Hiring, collaborating or curious about a project? Send me a message.</p>
+<div class="two" style="margin-top:28px">
+<form id="form">
+<label for="name">Your name<input id="name" required autocomplete="name"></label>
+<label for="subject">Subject<input id="subject" required></label>
+<label for="msg">Message<textarea id="msg" rows="6" required></textarea></label>
+<div><button class="btn" type="submit">Prepare email</button></div>
+<p id="out" role="status"></p>
+</form>
+<div class="info">
+<div class="tilt"><h3>Email</h3><a href="mailto:lawanabdurrahim4@gmail.com">lawanabdurrahim4@gmail.com</a><br><button data-copy="lawanabdurrahim4@gmail.com">Copy email</button></div>
+<div class="tilt"><h3>Phone</h3><a href="tel:+2348066341627">+234 806 634 1627</a><br><button data-copy="+2348066341627">Copy number</button></div>
+<div class="tilt"><h3>LinkedIn</h3><a href="https://www.linkedin.com/in/abdurrahim-lawan-063245284">linkedin.com/in/abdurrahim-lawan-063245284</a></div>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function route(){
+  const n=location.hash.slice(1), name=document.getElementById('p-'+n)?n:'home';
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
+  $$('nav a').forEach(a=>a.hash==='#'+name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
+$$('.tilt').forEach(c=>{
+  c.addEventListener('pointermove',e=>{
+    if(still.matches||e.pointerType==='touch')return;
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform=`perspective(900px) rotateX(${-y*9}deg) rotateY(${x*9}deg) translateY(-4px)`;
+  });
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+});
+
+$$('.filters button').forEach(b=>b.onclick=()=>{
+  $$('.filters button').forEach(o=>o.setAttribute('aria-pressed',o===b));
+  $$('.proj').forEach(p=>p.style.display=b.dataset.f==='all'||p.dataset.k===b.dataset.f?'':'none');
+});
+$$('.flip').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+
+/* 3D regression plot */
+const cv=$('#cloud'),cx=cv.getContext('2d'),resid=$('#resid');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const plane=(x,z)=>.5*x+.35*z;
+const pts=Array.from({length:110},()=>{const x=rnd()*2-1,z=rnd()*2-1;return{x,z,y:plane(x,z)+(rnd()+rnd()-1)*.45}});
+let yaw=.7,pitch=.38,drag=null,errors=false;
+resid.onclick=()=>{errors=!errors;resid.setAttribute('aria-pressed',errors)};
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-.2,Math.min(1,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};
+function draw(){
+  const w=cv.clientWidth,h=cv.clientHeight;
+  if(w){
+    const d=devicePixelRatio||1;
+    if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+    cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+    const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();
+    const pr=(x,y,z)=>{const X=x*Math.cos(yaw)-z*Math.sin(yaw),Z=x*Math.sin(yaw)+z*Math.cos(yaw),Y=y*Math.cos(pitch)-Z*Math.sin(pitch),D=y*Math.sin(pitch)+Z*Math.cos(pitch),s=3.6/(3.6+D)*w*.31;return[w/2+X*s,h/2-Y*s,D]};
+    const seg=(a,b,c,o,t)=>{cx.strokeStyle=c;cx.globalAlpha=o;cx.lineWidth=t;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()};
+    for(let i=-1;i<=1.01;i+=.25){
+      seg(pr(i,-1,-1),pr(i,-1,1),col('--line'),1,1);seg(pr(-1,-1,i),pr(1,-1,i),col('--line'),1,1);
+      seg(pr(i,plane(i,-1),-1),pr(i,plane(i,1),1),col('--fit'),.55,1.5);seg(pr(-1,plane(-1,i),i),pr(1,plane(1,i),i),col('--fit'),.55,1.5);
+    }
+    pts.map(p=>({p,q:pr(p.x,p.y,p.z)})).sort((a,b)=>b.q[2]-a.q[2]).forEach(({p,q})=>{
+      if(errors)seg(q,pr(p.x,plane(p.x,p.z),p.z),col('--ink'),.6,1);
+      cx.globalAlpha=.9;cx.fillStyle=col('--teal');cx.beginPath();cx.arc(q[0],q[1],4.2-q[2],0,7);cx.fill();
+    });
+    cx.globalAlpha=1;
+  }
+}
+
+/* 3D skill sphere */
+const words=['Python','C++','Tableau','R Studio','n8n','Botpress','Regression','Random forest','Feature engineering','Preprocessing','Statistics','Model evaluation','Excel','Automation'];
+const sp=$('#sphere'),tags=words.map((t,i)=>{const s=document.createElement('span');s.textContent=t;sp.append(s);const y=1-(i+.5)*2/words.length,r=Math.sqrt(1-y*y),a=i*2.39996;return{s,x:Math.cos(a)*r,y,z:Math.sin(a)*r}});
+let spin=0;
+function ball(){
+  const R=Math.min(sp.clientWidth*.33,230);
+  tags.forEach(t=>{const x=t.x*Math.cos(spin)-t.z*Math.sin(spin),z=t.x*Math.sin(spin)+t.z*Math.cos(spin),k=(z+2)/3;
+    t.s.style.transform=`translate(-50%,-50%) translate(${x*R}px,${t.y*150}px) scale(${.55+k*.55})`;
+    t.s.style.opacity=.45+k*.55;t.s.style.zIndex=Math.round(k*100);});
+}
+function loop(){
+  if(!still.matches){if(!drag)yaw+=.003;if(!sp.matches(':hover'))spin+=.004}
+  if($('#p-home.on'))draw();
+  if($('#p-skills.on'))ball();
+  requestAnimationFrame(loop);
+}
+loop();
+
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const body=$('#msg').value+'\n\nFrom '+$('#name').value;
+  const a=document.createElement('a');
+  a.href='mailto:lawanabdurrahim4@gmail.com?subject='+encodeURIComponent($('#subject').value)+'&body='+encodeURIComponent(body);
+  a.textContent='Open it in your email app';
+  const c=document.createElement('button');c.type='button';c.className='btn alt';c.textContent='Copy message';
+  c.onclick=()=>copy($('#subject').value+'\n\n'+body,c);
+  $('#out').replaceChildren('Your email is ready, but not sent yet. ',a,' or copy it and send it to lawanabdurrahim4@gmail.com. ',c);
+});
+function copy(t,b){
+  const done=m=>{const old=b.dataset.label||(b.dataset.label=b.textContent);b.textContent=m;setTimeout(()=>b.textContent=old,1800)};
+  try{navigator.clipboard.writeText(t).then(()=>done('Copied'),()=>done('Select the text to copy'))}catch{done('Select the text to copy')}
+}
+$$('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy,b));
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
